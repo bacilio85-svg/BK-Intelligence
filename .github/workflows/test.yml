@@ -1,10 +1,10 @@
 name: Core tests
-on:
-  pull_request:
-  push:
-    branches: ['dev/**']
+on: pull_request
 permissions:
   contents: read
+concurrency:
+  group: bk-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
