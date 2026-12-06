@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>BK Daily Intelligence</title><link rel="stylesheet" href="briefing.css">
+<script defer src="briefing.js"></script><script defer src="demo-data.js"></script><script defer src="briefing-ui.js"></script></head>
+<body><main><header><p class="eyebrow">BK INTELLIGENCE / REVIEW PROTOTYPE</p><h1>Your daily intelligence</h1><p>Stay informed. Then get back to your day.</p></header>
+<p id="mode" class="notice">Fictional demo — no live news, AI or independent verification.</p>
+<form id="settings"><fieldset><legend>Your interests (ranked in displayed order)</legend><div id="topics"></div></fieldset>
+<div class="controls"><label>As-of date (UTC calendar day)<input id="date" type="date" required></label><label>Reading budget<select id="minutes"><option>1</option><option>3</option><option selected>5</option><option>10</option></select></label><label>Maximum age (days)<select id="age"><option>0</option><option selected>3</option><option>7</option><option>30</option></select></label></div>
+<button type="submit">Build briefing</button><button id="reset" type="button">Reset demo</button>
+<label class="import">Import a local JSON array (unverified, max 2 MB)<input id="import" type="file" accept=".json,application/json"></label></form>
+<p>Preferences and feedback stay in this tab and are lost on reload. Opening a source leaves the app. Do not import confidential data.</p>
+<section aria-live="polite" id="status"></section><section id="cards" aria-label="Selected updates"></section>
+<footer>Reading time is an estimate, not a guarantee. Importance is supplied by the input author, not established by BK.</footer></main></body></html>
