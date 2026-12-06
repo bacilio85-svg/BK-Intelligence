@@ -1,31 +1,23 @@
 # BK Intelligence
 
-**Connect. Create. Trade. Innovate.**
+A local-first, open-source experiment in daily intelligence for busy professionals. The goal is a useful five-minute briefing rather than an endless feed or a task manager.
 
-Early-stage MIT-licensed open-source intelligence tools spanning architecture, trading research, media, emerging trends, life and automation.
+## Unreleased daily intelligence review candidate
 
-## Core review candidate v0.2
+Open index.html from a local checkout in a modern browser, or serve this directory locally (no paid service required). The initial demo uses entirely fictional data and a fixed as-of date. Select interests, reading budget and freshness; build a briefing; hide or mark items useful. Feedback is in memory only and does not train a model. Import a local JSON array using the format in demo-data.js (export it with node -e "console.log(JSON.stringify(require('./demo-data'),null,2))" > demo.json). Imported claims are always unverified. No remote fetch, AI, telemetry, account, persistent storage or publication mechanism exists in this candidate. Do not import confidential data.
 
-A dependency-free JavaScript engine and CLI validate versioned JSON task records, prioritize overdue work, produce aggregate daily digests and merge backups without modifying inputs. No AI service, live market data or autonomous agent is connected.
+## Tests
 
-## Quick start
+Use a supported Node.js LTS (22 or 24). Run:
 
-Node.js 18+; no dependency installation required.
+    node --test tests/*.test.js
 
-```sh
-node --test tests/*.test.js
-node cli.js validate examples/workspace.json
-node cli.js digest examples/workspace.json 2026-12-06
-node cli.js digest examples/workspace.json 2026-12-06 --include-titles
-node cli.js merge examples/workspace.json examples/workspace.json
-```
+The legacy task-management CLI remains available (node cli.js validate examples/workspace.json). It is secondary and not part of the intelligence UI.
 
-Example data is fictional. Digest output excludes user-entered text by default; counts can still be sensitive. The optional title mode exposes task titles. Inputs and outputs are unencrypted. Do not use confidential records. Never redirect merge output into either input file.
+## Architecture
 
-## Status
+briefing.js is the deterministic pure selector shared by browser and Node. demo-data.js contains synthetic input. briefing-ui.js uses textContent and validated HTTPS links; index.html and briefing.css are static. The old radar.js and core.js remain intact for rollback and separate review. See docs/CORRECTIVE-REVIEW.md for known limitations and roadmap. No external dependencies or code copied from other projects.
 
-Unreleased candidate pending independent review and release approval. The separately developed browser interface is not part of this branch's verified scope. Genuine community adoption is not yet established. Contributions and reproducible feedback are welcome.
+## Status and contributions
 
-## License
-
-MIT; see LICENSE.
+Unreleased branch pending independent review. Real adoption, live collection, accessibility and reading-time accuracy have not been established. See CONTRIBUTING.md and SECURITY.md. MIT license (LICENSE).

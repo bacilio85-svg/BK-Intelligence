@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),B=require('../briefing'),demo=require('../demo-data');
+const x=demo[0], c={date:'2026-12-06',interests:B.topics,minutes:5};
+test('fixture is explicitly unverified and original is not mutated',()=>{const before=JSON.stringify(demo),r=B.select(demo,c);a.ok(r.updates.length);a.match(r.updates[0].evidence,/not independently verified/);a.equal(JSON.stringify(demo),before);});
+test('default five-minute cap uses computed duration',()=>{const r=B.select(demo,c);a.ok(r.estimatedSeconds<=300);a.equal(r.estimatedSeconds,r.updates.reduce((n,v)=>n+v.seconds,0));});
+test('invalid input isolated rather than destroying briefing',()=>{const r=B.select([null,{...x,published:'2026-02-30'},x],c);a.equal(r.counts.invalid,2);a.equal(r.updates.length,1);});
+test('stale, future, unwanted and hidden are distinguished',()=>{const r=B.select([{...x,published:'2026-11-01'},{...x,published:'2026-12-07'},demo[1],x],{...c,interests:[x.topic],hidden:[x.event]});a.deepEqual([r.counts.stale,r.counts.future,r.counts.unwanted,r.counts.hidden],[1,1,1,1]);});
+test('URL fragments, tracking and parameter ordering normalized',()=>{a.equal(B.canonical('https://example.com/x?z=2&utm_source=test&a=1#part'),'https://example.com/x?a=1&z=2');});
+test('duplicate event, canonical URL and normalized title removed',()=>{const r=B.select([x,{...x,title:'Alternative headline',url:'https://example.com/other'},{...x,event:'other',title:'Different',url:x.url+'?utm_source=x'},{...x,event:'third',title:x.title.toUpperCase()+'!',url:'https://example.com/third'}],c);a.equal(r.updates.length,1);a.equal(r.counts.duplicate,3);});
+test('importance and recency affect explainable score',()=>{const low={...x,event:'low',title:'Low',url:'https://example.com/low',importance:1};a.equal(B.select([low,x],c).updates[0].event,x.event);const old={...x,event:'old',title:'Older',url:'https://example.com/old',published:'2026-12-05'};a.equal(B.select([old,x],c).updates[0].event,x.event);});
+test('same dataset in reverse order gives same output',()=>a.deepEqual(B.select(demo,c),B.select([...demo].reverse(),c)));
+test('unsafe links and control text rejected without network calls',()=>{const r=B.select([{...x,url:'javascript:alert(1)'},{...x,url:'https://u:p@example.com'},{...x,title:'x\u202e'},x],c);a.equal(r.counts.invalid,3);a.equal(r.updates.length,1);});
+test('empty briefing and bad configuration distinguished',()=>{a.equal(B.select([],c).updates.length,0);a.throws(()=>B.select(demo,{...c,interests:[]}));a.throws(()=>B.select(demo,{...c,minutes:0}));});
+test('source claims, interpretation and optional action remain separate',()=>{const v=B.select([x],c).updates[0];a.equal(v.fact,x.fact);a.equal(v.interpretation,x.interpretation);a.equal(v.action,x.action);a.equal(v.source,x.source);});
