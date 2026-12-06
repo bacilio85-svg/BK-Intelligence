@@ -1,0 +1,18 @@
+const test=require('node:test');const assert=require('node:assert/strict');const BK=require('../core');
+const item={id:'sample',module:'Radar',title:'Research',priority:'High',status:'Open',due:'2026-12-06',notes:'',link:'https://example.com'};
+test('six modules and trimmed title',()=>{assert.equal(BK.modules.length,6);assert.equal(BK.clean({...item,title:' A '}).title,'A');});
+test('reject empty title',()=>assert.throws(()=>BK.clean({...item,title:' '})));
+test('reject unknown status and module',()=>{assert.throws(()=>BK.clean({...item,status:'x'}));assert.throws(()=>BK.clean({...item,module:'x'}));});
+test('reject non-existent date',()=>assert.throws(()=>BK.clean({...item,due:'2026-02-30'})));
+test('reject executable links and credentials',()=>{assert.throws(()=>BK.clean({...item,link:'javascript:alert(1)'}));assert.throws(()=>BK.clean({...item,link:'https://user:password@example.com'}));});
+test('backup round trip and duplicate protection',()=>{assert.deepEqual(BK.unpack(BK.pack([item])),[item]);assert.throws(()=>BK.pack([item,item]));});
+test('reject unsupported backup version',()=>assert.throws(()=>BK.unpack({version:2,items:[]})));
+test('summary excludes completed items and sorts priority',()=>{const rows=[{...item,id:'a',due:'2026-12-05'},{...item,id:'b',priority:'Low'},{...item,id:'c',status:'Done',due:'2026-12-01'}];const s=BK.summarize(rows,'2026-12-06');assert.equal(s.open,2);assert.equal(s.overdue.length,1);assert.equal(s.dueToday.length,1);assert.equal(s.high.length,1);assert.equal(s.done,1);assert.equal(s.order[0].id,'a');});
+test('briefing contains all six modules, excludes done items',()=>{const b=BK.briefing([item,{...item,id:'done',title:'HIDDEN',status:'Done'}],'2026-12-06');for(const m of BK.modules)assert.ok(b.includes('## BK '+m));assert.ok(b.includes('Research'));assert.ok(!b.includes('HIDDEN'));});
+test('triage puts overdue before due today and upcoming',()=>{const rows=[{...item,id:'future',due:'2026-12-07'},{...item,id:'old',priority:'Low',due:'2026-12-05'},{...item,id:'now'}];assert.deepEqual(BK.triage(BK.pack(rows),'2026-12-06').map(x=>x.id),['old','now','future']);});
+test('triage rejects impossible reference date',()=>assert.throws(()=>BK.triage(BK.pack([item]),'2026-02-30')));
+test('default digest exposes counts only, not titles, IDs, notes or links',()=>{const x={...item,id:'private-id',title:'PRIVATE TITLE',notes:'PRIVATE NOTE',link:'https://private.example.com'};const d=BK.digest(BK.pack([x]),'2026-12-06');assert.equal(d.totals.open,1);assert.equal(d.modules.length,6);assert.ok(!/private/i.test(JSON.stringify(d)));assert.equal(d.queue,undefined);});
+test('opt-in digest includes title but omits notes, ID and URL',()=>{const d=BK.digest(BK.pack([item]),'2026-12-06',{includeTitles:true});assert.deepEqual(d.queue[0],{module:'Radar',title:'Research',priority:'High',status:'Open',due:'2026-12-06'});});
+test('merge adds new records without duplicating identical IDs',()=>{const r=BK.mergeBackups(BK.pack([item]),BK.pack([item,{...item,id:'new'}]));assert.equal(r.ok,true);assert.equal(r.added,1);assert.equal(r.unchanged,1);assert.equal(r.backup.items.length,2);});
+test('conflicting merge leaves original untouched',()=>{const a=BK.pack([item]);const r=BK.mergeBackups(a,BK.pack([{...item,title:'Changed'},{...item,id:'new'}]));assert.equal(r.ok,false);assert.deepEqual(r.backup,a);assert.equal(r.added,0);});
+test('markdown export neutralizes embedded HTML and multiline headings',()=>{const b=BK.briefing([{...item,title:'<img>\n# heading'}],'2026-12-06');assert.ok(!b.includes('<img>'));assert.ok(!b.includes('\n# heading'));});
